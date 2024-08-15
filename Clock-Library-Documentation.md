@@ -50,3 +50,6 @@ local WorldInfoNow = ClockLibrary.WorldInfoNow()
 
 print(WorldInfoNow) -->> Would print the EXACT Time and Date that this Function was executed at in real-time.
 ```
+
+ClockInstance Documentation will be made soon, for now check the Tutorial on it that will give u all the info needed to fully use it to it's max potential!
+https://github.com/TironpcPeteR/Clock-Library-Documentation/wiki/ClockInstance-Tutorial
