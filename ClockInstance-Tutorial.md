@@ -231,11 +231,13 @@ print("Timer ended!")
 ## Restart() Function
 Restarts ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function, and starts it.
 
+## Reset() Function
+Resets ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function.
 
 # Info Functions:
 These Functions are used to gather Info about the ClockInstance.
 
-# GetClockStatus() Function
+## GetClockStatus() Function
 Gets and returns a Clock Status
 
 Returns: (ClockStatus: string)
@@ -251,7 +253,7 @@ Returns: (ClockStatus: string)
 
 ### Sleeping: When the ClockInstance has yet to be started for the first Time. (DEFAULT CLOCK STATUS)
 
-# GetClockInfo() Function
+## GetClockInfo() Function
 Gets and returns a Clock Info Table.
 
 Returns: (ClockInfo: {TimeLeft: number, CurrentTime: number, ClockStatus: ClockStatus})
