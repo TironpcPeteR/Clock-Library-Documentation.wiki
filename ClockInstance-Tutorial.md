@@ -116,7 +116,7 @@ Determines what Mode a ClockInstance runs on.
 `Default Value: DefaultMode`
 
 
-### CLockParams Modes
+### ClockParams Modes
 
 
 `Default Mode: Does nothing`
