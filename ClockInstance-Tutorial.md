@@ -232,7 +232,7 @@ print("Timer ended!")
 Restarts ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function, and starts it.
 
 ## Reset() Function
-Resets ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function.
+Resets ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function and stops the ClockInstance's Timer.
 
 # Info Functions:
 These Functions are used to gather Info about the ClockInstance.
@@ -286,7 +286,7 @@ Functions that are used for other things that aren't very useful in most scenari
 Destroys ClockInstance.
 
 ## ResetClockTime() Function
-Resets the ClockInstance's Time back to the StartTime set by `SetDuration()`
+Resets the ClockInstance's Time back to the StartTime set by `SetDuration()` and does not stop the ClockInstance's Timer.
 
 ## IncrementTime() Function
 Adds or decreases the ClockInstace's Time via the given Time Parameter in seconds.
