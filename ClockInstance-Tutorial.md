@@ -1,299 +1,118 @@
-# BEGINNER TAB
-# _In this Tab we will go over how to make, run, pause and resume a ClockInstance._
-
 # ----------------------------------------
-## Making a Clock Instance.
+## Getting the Module.
 ### Require the Clock Library Module by inserting it anywhere you want but preferrably in  `ReplicatedStorage` or  `ServerScriptService`
 
 Get the Clock Library Module here: https://create.roblox.com/store/asset/18958240045/Clock-Library
 
 ## ------------------------------------------------------------------
 
-### Use the .CreateClock() Function and Create a new Clock.
-
-
-# CreateClock Function()
-### Parameters: (ClockInstanceID: any, ClockParams: ClockParams?)
-### Optional Parameters: ClockParams (Table | {})
-
-ClockInstanceID is the unique identifier to each and every single ClockInstance!
-This Function returns a new Clock Instance, that has multiple Functions but the main ones that we will use in this Tutorial is:
-
-## Start Function()
-## SetDuration Function()
-## Pause Function()
-## Resume Function()
-
-# -----------------------------------------
-
-# Start Function()
-
-Starts Clock Instance's Timer, needs to have a Duration set by the SetDuration() Function.
-
-# SetDuration Function()
-
-Sets Clock Instance's Timer Duration.
-
-# Pause Function()
-
-Pauses Clock Instance's Timer.
-
-# Resume Function()
-
-Resumes a Paused Clock Instance's Timer.
-
-# EXAMPLE CODE:
-
+> # Starting Out.
 ```
 local ClockLibrary = require(...)
 
-local ClockInstance = ClockLibrary.CreateClock("ID") -->> Creates a ClockInstance without any ClockParams.
+-- In this part you will know how to start, make and some other things about a ClockInstance.
 
-ClockInstance:SetDuration(5) -->> Sets Timer Duration
-ClockInstance:Start() -->> Starts Timer.
+local ClockParams = {
+	-- Set Any Setting you want here, but we won't go over ClockParams in this part.
+	-- You can find all the Settings in the Clock Library Documentation.
+}
 
-task.wait(2.5)
+local ClockInstance = ClockLibrary.CreateClock("MyClock", ClockParams) --> Creates ClockInstance.
 
-ClockInstance:Pause() -->> Pauses Timer at approximately 2.5 seconds.
+ClockInstance:SetDuration(5) --> A Duration always needs to be set before Starting a ClockInstance.
+
+ClockInstance:Start() --> Starts ClockInstance's Timer.
+
+
+-- This connection fires every time the ClockInstance's Timer updates.
+ClockInstance.OnElapse:Connect(function(TimeLeft, deltaTime) --> Connects to the OnElapse Connection.
+	print(ClockInstance:GetTimeLeft())  --> Prints Time Left on the Timer.
+end)
+
+ClockInstance.OnFinish:Wait() --> Waits until the ClockInstance's Timer finishes!
+print("Finished!")
+
+```
+
+> # More into it.
+```
+-- Here we will go over how to manipulate the ClockInstance's Timer, and it's connections.
+
+ClockInstance.OnPause:Connect(function()
+	print("paused!") --> Will print paused when we resume our ClockInstance's Timer.
+end)
+
+ClockInstance:Pause() --> Pauses ClockInstance's Timer.
 
 task.wait(1)
 
-ClockInstance:Resume() -->> Resumes Timer.
-```
-
-## Example Code above is how a simple Timer would work, without any added `Functionalities`.
-
-# ----------------------------------------------------------------------------------------------------
-# ADVANCED TAB
-# _In this Tab we will go over all the ClockInstance's Connections to add Functionalities to your ClockInstances, explain every Parameter of a ClockParams and discover more Functions of a ClockInstance._
-
-
-## Clock Params:
-
-### A ClockParams is a Table {} full of Settings to customize a ClockInstance, if any Settings have a Value of `nil` then they will be set as their
-### `Default` Value.
-
-## ----------------------------------
-
-## ClockParams Settings:
-
-
-
-### FormatTime: boolean?
-Formats the ClockInstance's Timer in Hours, Minutes and Seconds using the `GetTimeLeft()` Function.
-
-`Default Value: false`
-
-
-### DestroyOnFinish: boolean?
-If true destroys the ClockInstance when its Timer reaches 0 seconds.
-
-`Default Value: false`
-
-
-### Interval: number?
-Determines how fast in seconds the `OnInterval` Connection fires.
-To change this Value use the Function: `SetInterval(Interval: number)`
-
-`Default Value: 0`
-
-
-### Sound: Sound?
-Sound that plays for all Players every 1 second(s) of a ClockInstance's Timer.
-
-`Default Value: nil`
-
-
-### UIText: TextLabel?
-TextLabel that will show the Time Left on a ClockInstance's Timer, Text shown on it will be determined by the returned Value of the `GetTimeLeft()` Function.
-
-`Default Value: nil`
-
-
-### Mode: DefaultMode? | FunctionableMode? | GarbageMode?
-Determines what Mode a ClockInstance runs on.
-
-`Default Value: DefaultMode`
-
-
-### ClockParams Modes
-
-
-`Default Mode: Does nothing`
-
-Parameters: Mode = "Default"
-
-
-`Functionable Mode: Executes a Function when a ClockInstance's Timer reaches 0 seconds / Finishes`
-
-Parameters: Mode = "Functionable", Function = thread / (any?) -> (any?), DelayTime: number? -->> Time to wait until Function is executed.
-
-
-`Garbage Mode: Destroys the given GarbageInstance when a ClockInstance's Timer reaches 0 seconds / Finishes`
-
-Parameters: Mode = "Functionable", GarbageInstance: Instance, DelayTime: number? -->> Time to wait until GarbageInstance is Destroyed.
-
-## -----------------------
-
-`A ClockParams variable is very helpful to customize your ClockInstance and make it unique to other ClockInstances while also adding extra Functionalities! `
-
-
-
-## ClockInstance Connections:
-
-`A ClockInstance Connection is a helpful Tool to know when something has happened within a ClockInstance each Connection has these 2 Functions: `
-
-# Connect() Function
-
-Parameters: (Function: thread | () -> ())
-
-Connects the given Function to the Connection, when the Connection is fired the given Function executes, also returns a DisconnectSignal!
-A Disconnect Signal is a Table with a Function called: `Disconnect`, that disconnects the now connected Function from the Connection.
-
-(Acts like a RBXScriptConnection)
-
-Returns: (DisconnectSignal: {Disconnect: thread | () -> ()})
-
-# Wait() Function
-Parameters: none
-
-
-# Connections:
-
-### On Elapse
-Fires 2 times per `Frame` that a ClockInstance's Timer is running.
-
-### On Finish
-Fires when a Clock Instance's Timer reaches 0 seconds / Finishes.
-
-### On Interval
-Fires every X amount of Seconds determined by a ClockInstance's Interval value set by the `SetInterval()` Function
-
-### On Resume
-Fires when a ClockInstance is resumed using the `Resume()` Function.
-
-### On Restart
-Fires when a ClockInstance is restarted using the `Restart()` Function.
-
-### On Pause
-Fires when a ClockInstance is paused using the `Pause()` Function.
-
-
-# EXAMPLE CODE:
-
-```
-local ClockLibrary = require(...)
-
-local ClockInstance = ClockLibrary.CreateClock("ID") -->> Creates a ClockInstance without any ClockParams.
-
-ClockInstance:SetDuration(5) -->> Sets Timer Duration
-ClockInstance:SetInterval(0.1) -->> Sets Interval.
-
-ClockInstance:Start() -->> Starts Timer.
-
-
-ClockInstance.OnElapse:Connect(function()
-    -- Would execute this code 2 times per frame that the ClockInstance's Timer is running.
-end)
-
-
-ClockInstance.OnInterval:Connect(function()
-     -- Would execute this code every 0.1 seconds since we set it above using the `SetInterval()` Function
-end)
-
-
 ClockInstance.OnResume:Connect(function()
-    -- Would execute this code when resumed.
+	print("resumed!") --> Will print resumed when we resume our ClockInstance's Timer.
 end)
 
+ClockInstance:Resume() --> Resumes ClockInstance's Timer.
 
-ClockInstance.OnPause:Connect(function()
-    -- Would execute this code when Paused.
+ClockInstance.OnFinish:Connect(function() 
+	print("finished!!!") --> Will print finished!!! when the ClockInstance's Timer finishes.
 end)
 
+--> Keep in mind that these Connections also a Wait() Function which waits for a Signal yielding your code:
 
-ClockInstance.OnRestart:Connect(function()
-    -- Would execute this code when Restarted ClockInstance.
-end)
+ClockInstance.OnSleep:Wait() --> Waits until ClockInstance Sleeps, before doing the for loop!
 
+for i = 1, 10 do
+	print(i)
+end
 
-ClockInstance:Pause() -->> Pauses ClockInstance.
-
-ClockInstance:Resume() -->> Resumes ClockInstance.
-
-ClockInstance:Restart() -->> Restarts ClockInstance, starting it again with the same StartTime (5 in this case because of SetDuration(5))
-
-
-ClockInstance.OnFinish:Wait() -->> When the ClockInstance's Timer reaches 0, stops yielding script and prints "Timer ended!"
-print("Timer ended!")
 ```
 
-## Restart() Function
-Restarts ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function, and starts it.
+> # More advanced stuff.
+```
+-- We will go over Snapshotting, Speed Modifier and the ClockParams!
 
-## Reset() Function
-Resets ClockInstance's Timer back to it's StartTime set by the `SetDuration()` Function and stops the ClockInstance's Timer.
-
-# Info Functions:
-These Functions are used to gather Info about the ClockInstance.
-
-## GetClockStatus() Function
-Gets and returns a Clock Status
-
-Returns: (ClockStatus: string)
-
-
-## A ClockStatus is one of 4 strings:
-
-### Paused: When the ClockInstance is Paused
-
-### Running: When the ClockInstance is running its Timer.
-
-### Finished: When the ClockInstance has Finished its Timer / it's Timer has reached 0 seconds.
-
-### Sleeping: When the ClockInstance has yet to be started for the first Time. (DEFAULT CLOCK STATUS)
-
-## GetClockInfo() Function
-Gets and returns a Clock Info Table.
-
-Returns: (ClockInfo: {TimeLeft: number, CurrentTime: number, ClockStatus: ClockStatus})
-
-A Clock Info is a table of 3 Variables:
-
-### TimeLeft: Time Left on the ClockInstance's Timer
-
-### CurrentTime: The Time the ClockInstance's Timer is currently at.
-
-### ClockStatus: ClockInstance's Clock Status
-
-## GetTimeLeft() Function
-Gets and returns the Time needed for the Clock to finish.
-Return values are different if a ClockInstance's ClockParams setting: `FormatTime` is true.
-If true will return a string.
-
-Returns: (number | string)
-
-## IsRunning() Function
-Returns a boolean (true or false), that indicates if a ClockInstance's Clock Status is "Running" or if the ClockInstance's Time is above 0, indicating that it is still running.
-
-Returns: (boolean)
+--  > Clock Params.
+local ClockParams = {
+	FormatTime = false, --> Formats Time into: (Hours minutes and seconds) when using the GetTimeLeft() Function.
+	Mode = {ClockMode = "Default"} :: ClockInstanceModule.DefaultMode, --> ClockInstance Mode, has 3 modes.
+	DestroyOnFinish = false, --> Destroys ClockInstance when its Timer finishes.
+	Sound = nil, --> Sound that plays when 1 second passes in the ClockInstance's Timer
+	UIText = nil, --> UI Textlabel that shows current Time
+	ShowUITextAsPercentage = false, --> Shows UI Text as a percentage.
+	Stint = 0, --> How long it takes for the OnStint Connection to fire, can be set via the SetStint() Function aswell.
+	SnapshotSound = nil, --> Sound that plays when you take a Snapshot.
+	RestartOnFinish = false, --> Immediatelly Restart Timer when it finishes.
+}
 
 
-# Other Functions:
-Functions that are used for other things that aren't very useful in most scenarios.
+--  > Speed Modifier
 
-## DestroyClock() Function
-Destroys ClockInstance.
+-- Default Speed Value of a Clock Instance is 1, meaning it has no changes on it's Timer.
 
-## ResetClockTime() Function
-Resets the ClockInstance's Time back to the StartTime set by `SetDuration()` and does not stop the ClockInstance's Timer.
+ClockInstance:SetDuration(15) --> Would take 15 seconds if Speed was at 1.
 
-## IncrementTime() Function
-Adds or decreases the ClockInstace's Time via the given Time Parameter in seconds.
-If the given Time is a negative number then Time will be decreased, if positive it will be increased.
+ClockInstance:SetSpeed(5) --> Will now take 3 seconds because Speed is now 5.
 
-Parameters: (Time: number)
 
-Thats the Tutorial for the ClockInstance done.
+--  > Snapshotting
 
-Thanks for the read!
+ClockInstance:SetDuration(5)
+ClockInstance:Start()
+
+task.wait(1)
+
+ClockInstance:TakeSnapshot() --> Would take Snapshot of ClockInstance when it's Timer is at 4 seconds.
+
+task.wait(3)
+
+-- Timer is at 1 second.
+ClockInstance = ClockInstance:SetSnapshot() --> Sets ClockInstance to it's Snapshotted Version.
+
+-- After Snapshotting, if we print the Time Left it will be 4 seconds, because the Snapshot was at 4 seconds.
+print(ClockInstance:GetTimeLeft())
+
+
+
+--> Learn more about ClockInstances in the Github Documentation: https://github.com/TironpcPeteR/Clock-Library-Documentation/wiki/Clock-Library-Documentation## 
+
+```
+
