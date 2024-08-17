@@ -1,0 +1,316 @@
+> # Patch Notes :brain: :scroll:
+
+
+> # V -> 1.0
+
+
+# -- Library Release
+
+Clock Library gets released to the public!
+
+
+## --------------------------------------------------------------
+> # V -> 1.0.1
+
+Addition of `Reset()` Function, resets ClockInstance's Timer back to the start without needing to do:
+
+```
+   ClockInstance:Restart()
+   ClockInstance:Pause() --> Immediatelly Pause after restarting effectively resetting Timer back to 
+   its start Time.
+```
+
+Use cases:
+
+```
+   ClockInstance:SetDuration(5)
+   ClockInstance:Start()
+
+   task.wait(1.5)
+
+   ClockInstance:Reset()
+   print(ClockInstance:GetTimeLeft()) --> Would print approximately 5 seconds, same result as the 
+   code above BUT without the need of unnecessary steps.
+```
+
+## --------------------------------------------------------------
+> # V ->: 1.1
+
+
+##  Snapshotting :camera_flash::
+
+
+### Hello, hello Snapshotting is hereeeee!
+
+Snapshotting is a feature designed to `Travel back in time`. It allows you to take "Snapshots" any time you want, saving your ClockInstance at that particular moment where you `Snapshotted` your ClockInstance.
+
+Example:
+
+```
+   local ClockInstance = ClockLibrary.CreateClock(ID, ClockParams)
+   ClockInstance:SetDuration(10)
+   ClockInstance:Start()
+
+   task.wait(3.3)
+   
+   ClockInstance:TakeSnapshot() --> Takes Snapshot 3.3 seconds after starting, so Timer should be 
+   -- at approximately 6.7 seconds.
+  
+   task.wait(3.3)
+
+   print(ClockInstance:GetTimeLeft()) --> Would print approximately 3.4 seconds.
+   ClockInstance = ClockInstance:SetSnapshot() --> Sets Snapshot!
+
+   print(ClockInstance:GetTimeLeft()) --> Would print approximately 6.7 seconds.
+
+   --> Why 6.7 seconds? Because we snapshotted our ClockInstance when it's Timer was at 6.7 
+   -- seconds!
+```
+
+This feature is really powerful to also use as a data feature, because you do not need to use `SetSnapshot()` to use a Snapshotted Instance, you could actually do:
+
+```
+    local ClockInstance = ClockLibrary.CreateClock(ID, ClockParams)
+   ClockInstance:SetDuration(10)
+   ClockInstance:Start()
+
+   task.wait(3.3)
+   
+   ClockInstance:TakeSnapshot() --> Takes Snapshot 3.3 seconds after starting, so Timer should be 
+   -- at approximately 6.7 seconds.
+
+   ClockInstance.Snapshot --> Snapshotted Instance.
+```
+
+Of course this isn't recommended but let's say for example you want to store previous data of a Timer, you could do it like shown above.
+
+In the future such Functions would be added to Snapshotting.
+Overall its very useful and fun to use, and will be improved on / will have more Functionalities in the future!
+
+
+## Clock Params Settings :gear::
+
+## 3 New settings: 
+
+SnapshotSound: Sound that plays when a `Snapshot` is taken.
+
+ShowUITextAsPercentage: Shows Text on UI Text as a percentage instead of Time in seconds, kind of like a progress percentage until the ClockInstance's Timer finishes.
+
+RestartOnFinish: Restarts ClockInstance's Timer when it finishes.
+
+
+## Queue System :walking_man::
+
+**Previously all ClockInstance's Timers where ran individually decreasing some performance on the Library, now the Library is even faster! Since it now works on a Queue System. :white_check_mark:**
+
+This Queue System works on 1 factor:
+
+1. It only runs if ClockInstances exist, if none exists then it will wait until any exists before re-running the Queue.
+
+
+## New Functions :scroll::
+
+
+
+## GetTimeLeftAsPercentage()
+Parameters: (String: boolean?)
+Returns: (number | string)
+
+If String Parameter is true returns as a string: `"PercentageNumber%"` else returns: `PercentageNumber` that is not a string.
+
+## --------------------------------------------
+## SetSnapshot()
+Parameters: none
+Returns: (ClockInstance)
+
+Sets Snapshotted ClockInstance as the new ClockInstance, returns the Snapshotted ClockInstance
+so you can Re-set your variable inside you code like so:
+
+```
+  local ClockInstance = ClockLibrary.CreateClock(ID, ClockParams)
+  ClockInstance:TakeSnapshot()
+
+  ClockInstance = ClockInstance:SetSnapshot()
+
+  --> And i can still do normal ClockInstance Functions and i have every setting that was previously
+  -- set like: Time, Speed and any setting existing in a ClockInstance.
+```
+
+## --------------------------------------------
+## TakeSnapshot()
+Parameters: none
+Returns: none
+
+Takes Snapshot of current ClockInstance to then be set using `SetSnapshot()`
+
+## --------------------------------------------
+## ResumeOn()
+Parameters: (Seconds: number, PauseAfter: number?)
+Returns: none
+
+Resumes after X amount of Seconds, and Pauses After X amount of Seconds after resuming if given PauseAfter variable.
+
+
+## --------------------------------------------
+## PauseOn()
+Parameters: (Seconds: number, ResumeAfter: number?)
+Returns: none
+
+Pauses after X amount of Seconds, and Resumes After X amount of Seconds after pausing if given ResumeAfter variable.
+
+## --------------------------------------------
+## DecreaseTime()
+Parameters: (Time: number)
+Returns: none
+
+Decreases ClockInstance's Timer by the given Time parameter.
+
+## --------------------------------------------
+## SetSpeed()
+Parameters: (Speed: number)
+Returns: none
+
+Sets Speed of ClockInstance's Timer.
+
+
+
+## Speed Modifier :dash::
+
+## Speed Modifier is a setting inside a ClockInstance that determines how fast it's Timer runs.
+This Speed Modifier is defaulted to 1, meaning it does not affect your ClockInstance's Timer.
+
+EX:
+
+```
+   --> Scenario 1
+   local ClockInstance = ClockLibrary.CreateClock(ID, ClockParams)
+
+   ClockInstance:SetDuration(5)
+   ClockInstance:Start()  -- After 5 seconds would end Timer!
+   
+   --> Scenario 2
+
+    local ClockInstance = ClockLibrary.CreateClock(ID, ClockParams)
+
+   ClockInstance:SetDuration(5)
+   ClockInstance:SetSpeed(2)
+   ClockInstance:Start() -- After 2.5 seconds would end Timer!
+```
+
+This Speed Modifier is used to manipulate how Time behaves and runs in your ClockInstance Timers, trust me it's very useful!
+
+
+## Deprecated Functionalities :frowning_face::
+
+
+# OnInterval Connection
+
+## *First of all you might be asking why deprecate such a, for the most part useful feature?*
+
+
+### Well it's very unreliable, thats why in the next update it will be replaced with a better Connection Type that is almost identical to it.
+
+### Now why is it unreliable? Because of how it handled Intervals which wasn't the best and sometimes hampered with other ClockInstances!
+
+### If you are using this Connection this is just a reminder that in the next update this Connection will be replaced!
+
+
+## Existing Function Changes :screwdriver::
+
+
+## Pause():  New Parameter → ResumeAfter: number?
+If given, resumes ClockInstance's Timer after X amount of seconds.
+
+## Resume(): New Parameter → PauseAfter: number?
+If given, pauses ClockInstance's Timer after X amount of seconds.
+
+
+
+# Get Version -> 1.1 here:
+
+[Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+Or the `RBX Script File`:
+
+[Clock Library.rbxm|attachment](upload://lSDvUDWlPqBVWJ62na13HsJFWaM.rbxm) (12.0 KB)
+
+
+
+
+## --------------------------------------------------------------
+
+> # V -> 1.1.5
+
+
+
+# The Connections Update
+
+Hello fellow Devs, update V -> 1.1.5 is here and it massively overhauls one feature of the ClockLibrary:
+
+## Connections
+
+
+Previously all Connections ran together sort of like a Queue System, which worked very well but had 2 issues:
+
+1. They sometimes clogged themselves up leading to sometimes not firing anything, which rarely happened but still should be avoided.
+
+2. They fired simultaneously, with could (only in rare occasions) cause lag spikes in the future or for big projects.
+
+## Now they fire sequentially (Not Parallel Luau)
+
+They also fire on a small delay that is almost impossible to notice while still making sure each connection fires!
+
+This also improves performance of the Library by a lot, even though it is very lag-free!
+Now this isn't the only change:
+
+Connections can send arguments to Connected Functions!
+Like `OnElapse` and the new `OnStint` Connection!
+
+They both send 2 arguments to Connected Functions:
+
+deltaTime: number, Time in between each frame.
+
+TimeLeft: number | string, Time Left until the ClockInstance's Timer finishes.
+
+
+# New Connections:
+
+
+## OnStint
+Fires every X amount of seconds within a ClockInstance's Timer based on the `Stint` variable inside a ClockInstance.
+
+This OnStint Connection is also the `1` (First) Connection that will fire.
+(This is the replacement of the `OnInterval` Connection)
+
+## OnStart
+Fires when a ClockInstance starts it's Timer (Not restarting)
+
+## OnSleep
+Fires when a ClockInstance sleeps, a ClockInstance sleeps when:
+
+1. 2 Seconds after it finishes it's Timer.
+
+2. When reset by the `Reset()` Function
+
+
+
+## ------------
+
+* # Small Tweaks:
+
+1. Queue System slightly changed (to fit with new Connection System)
+
+2. Updated some Types
+
+3. Small optimization Changes.
+
+# Get Version -> 1.1.5 here:
+
+[Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+Or the `RBX Script File`:
+
+[Clock Library.rbxm|attachment](upload://plLDeJVfFAXsh1huPU8hPFftCnn.rbxm) (12.2 KB)
+
+
+## -------------------------------------------------------------- 
