@@ -116,8 +116,6 @@ You can also make it so the `Snapshot Sound` does not play using the `PlaySnapsh
 > # StopPerpetualSnapshot()
 Stops Perpetual Snapshotting.
 
-Returns: (ClockInstance)
-
 > # IsRunning()
 Returns a boolean that if true, means that a ClockInstance's Timer is running, if false means its not running.
 
