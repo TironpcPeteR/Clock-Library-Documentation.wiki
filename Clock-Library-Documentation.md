@@ -5,15 +5,19 @@ THIS PAGE COVERS EVERY CLOCK LIBRARY FUNCTION, VARIABLE AND EVERYTHING IN BETWEE
 ## --------------------------------------
 # Clock Library Functions
 
+> # CreateClock(ID: any, ClockParams: ClockParams?)
+Creates a new `ClockInstance` Object / Class.
+Given ID Parameter is the unique identifier of the created `ClockInstance`, and the `ClockParams` Parameter is optional.
 
-> # WorldInfoOnDate() Function
-Parameters: (Seconds: number?, DateTimeInstance: DateTime?)
+Returns: (ClockInstance)
+
+> # WorldInfoOnDate(Seconds: number?, DateTimeInstance: DateTime?) 
 
 Returns a WorldInfo Table based on a TimeStamp with the given Seconds or DateTime Instance, that uses the DateTime Library / Instance from _ROBLOX_.
 
 Returns: (WorldInfo)
 
-> # WorldInfoNow() Function
+> # WorldInfoNow()
 Parameters: none
 
 Returns a WorldInfo Table with a TimeStamp based on when this Function was executed in real-time, that uses the DateTime Library / Instance from _ROBLOX_.
