@@ -314,3 +314,34 @@ Or the `RBX Script File`:
 
 
 ## -------------------------------------------------------------- 
+> # V -> 1.1.6
+
+# Snapshot Changes :camera_flash:
+
+### New Functions:
+
+> # PerpetuallySnapshot(SnapshotDelayTime: number?, PlaySnapshotSound: boolean?)
+Takes Snapshots perpetually until you stop it using `StopPerpetualSnapshot()`, you can change how
+
+slow Snapshots are taken with the `SnapshotDelayTime` Parameter, by default the DelayTime is 0 meaning it Snapshots are taken very fast, and multiple times per second.
+
+You can also make it so the `Snapshot Sound` does not play using the `PlaySnapshotSound` Parameter, both these Parameters are optional but if you wish to use their default value just input nil, or nothing at all.
+
+> # StopPerpetualSnapshot()
+Stops Perpetual Snapshotting.
+
+
+### Snapshot Changes:
+
+
+Made Snapshots safer to use, previously Snapshots were very unsafe sometimes not taking Snapshots properly, and making bad conversion between properties.
+
+Now it's much better.
+
+### Bug fixes:
+
+1. Fixed bug where some `ClockParams` values if inputted nil, were not being set to their default value
+
+1. Fixed bug where `OnElapse` Connection was not firing properly
+
+## -------------------------------------------------------------- 
