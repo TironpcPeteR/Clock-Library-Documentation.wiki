@@ -243,6 +243,7 @@ Connections:
 
 > # OnElapse
 Fires every time a ClockInstance's Timer updates, at a max of 2 times per frame.
+Gives 2 Parameters to Connected Functions: TimeLeft: number, deltaTime: number.
 
 > # OnFinish
 Fires when a ClockInstance's Timer finishes.
@@ -251,6 +252,7 @@ Fires when a ClockInstance's Timer finishes.
 Fires when the `Stint` value of a ClockInstance is passed inside a ClockInstance's Timer, EX:
 
 If a ClockInstance's Timer Duration is 5 seconds and Stint is 1 second, OnStint will fire 5 times within that ClockInstance's Timer, because OnStint will fire every second.
+Gives 2 Parameters to Connected Functions: TimeLeft: number, deltaTime: number.
 
 > # OnResume
 Fires when a ClockInstance's Timer resumes.
