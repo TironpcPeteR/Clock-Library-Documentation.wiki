@@ -80,6 +80,11 @@ Decreases Time on a ClockInstance's Timer.
 > # ResetClockTime()
 Resets a ClockInstance's Timer and does NOT stop it.
 
+> # ReverseClock()
+Reverses Clock by making it's Timer go from the default, StartTime (Duration set by `SetDuration()` -> 0 to:
+
+0 -> StartTime, if Clock is already reversed when executing this function it will revert back to the default: StartTime -> 0.
+
 > # Start()
 Starts a ClockInstance's Timer.
 
@@ -121,12 +126,22 @@ Returns a boolean that if true, means that a ClockInstance's Timer is running, i
 
 Returns: (boolean)
 
+> # IsReversed()
+Returns boolean that if true means the ClockInstance's Timer is reversed, if false means it's not reversed.
+
+Returns: (boolean)
+
 > # GetTimeLeft()
 Gets and returns Time Left (in seconds) for a ClockInstance's Timer to finish.
 If `FormatTime` variable inside the ClockInstance's `ClockParams` is true then,
 it will return a formatted string in Hours, Minutes and Seconds.
 
 Returns: (number | string)
+
+> # GetRunningTime()
+Gets ands returns the ClockInstance's Running Time variable `ClockInstance.RunningTime` which is the current Time within a ClockInstance's Timer.
+
+Returns: (number)
 
 > # GetTimeLeftAsPercentage(String: boolean?)
 Returns Time Left as a percentage, with 0 meaning the ClockInstance hasn't even started its Timer and 100 meaning that
@@ -195,6 +210,10 @@ Default Value: `false`
 
 Default Value: `false`
 
+`ShowUITextAsRunningTime: boolean?`: Shows UIText as `RunningTime` variable inside a ClockInstance.
+
+Default Value: `false`
+
 `Mode: DefaultMode? | FunctionableMode? | GarbageMode?`: ClockInstance Mode, 
 
 Default Value: `DefaultMode`
@@ -229,6 +248,20 @@ ID is the unique identifier for each ClockInstance.
 
 Snapshot is the Snapshotted ClockInstance taken by `TakeSnapshot()`.
 
+> # StartTime
+Time in seconds that is the Duration (Set by `SetDuration()`) of a ClockInstance's Timer or the "StartTime" of a ClockInstance's Timer if not reversed, if ClockInstance is reversed it's Timer will keep running until it reaches this variable.
+
+> # TimeElapsed
+Time that has passed since the start of a ClockInstance's Timer.
+
+> # RunningTime
+Time within a ClockInstance's Timer, not to be mistaken with `TimeElapsed`.
+
+> # ElapsedStint
+Time that has passed since the start of a ClockInstance's Timer, is used to check if it's higher than the ClockInstance's `Stint` value
+To fire the `OnStint` Connection, if greater than or equal to the `Stint` value it will fire the `OnStint` connection and be set back to `0` to try and fire the Connection again.
+
+
 ------------------------------
 # ClockInstance Connections
 
@@ -243,7 +276,7 @@ Connections:
 
 > # OnElapse
 Fires every time a ClockInstance's Timer updates, at a max of 2 times per frame.
-Gives 2 Parameters to Connected Functions: TimeLeft: number, deltaTime: number.
+Gives 2 Parameters to Connected Functions: TimeLeft: number, RunningTime: number.
 
 > # OnFinish
 Fires when a ClockInstance's Timer finishes.
@@ -252,7 +285,7 @@ Fires when a ClockInstance's Timer finishes.
 Fires when the `Stint` value of a ClockInstance is passed inside a ClockInstance's Timer, EX:
 
 If a ClockInstance's Timer Duration is 5 seconds and Stint is 1 second, OnStint will fire 5 times within that ClockInstance's Timer, because OnStint will fire every second.
-Gives 2 Parameters to Connected Functions: TimeLeft: number, deltaTime: number.
+Gives 2 Parameters to Connected Functions: TimeLeft: number, RunningTime: number.
 
 > # OnResume
 Fires when a ClockInstance's Timer resumes.
