@@ -107,6 +107,15 @@ Takes Snapshot of current ClockInstance.
 > # SetSnapshot()
 Sets current ClockInstance to a previously snapshotted ClockInstance, also returns newly set ClockInstance so you can re-set your ClockInstance variable inside your code.
 
+> # PerpetuallySnapshot(SnapshotDelayTime: number?, PlaySnapshotSound: boolean?)
+Takes Snapshots perpetually until you stop it using `StopPerpetualSnapshot()` 
+you can change how slow Snapshots are taken with the `SnapshotDelayTime` Parameter, by default the DelayTime is 0 meaning it Snapshots are taken very fast, and multiple times per second.
+
+You can also make it so the `Snapshot Sound` does not play using the `PlaySnapshotSound` Parameter, both these Parameters are optional but if you wish to use their default value just input nil, or nothing at all.
+
+> # StopPerpetualSnapshot()
+Stops Perpetual Snapshotting.
+
 Returns: (ClockInstance)
 
 > # IsRunning()
