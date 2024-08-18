@@ -246,7 +246,7 @@ ID is the unique identifier for each ClockInstance.
 
 > # Snapshot
 
-Snapshot is the Snapshotted ClockInstance taken by `TakeSnapshot()`.
+Snapshot is the Snapshotted ClockInstance taken by `TakeSnapshot()`, a Snapshot is a copy of a ClockInstance in a specific `Time Point`.
 
 > # StartTime
 Time in seconds that is the Duration (Set by `SetDuration()`) of a ClockInstance's Timer or the "StartTime" of a ClockInstance's Timer if not reversed, if ClockInstance is reversed it's Timer will keep running until it reaches this variable.
