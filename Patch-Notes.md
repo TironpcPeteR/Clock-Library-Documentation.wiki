@@ -353,3 +353,84 @@ Or the `RBX Script File`:
 [Clock Library.rbxm|attachment](upload://wnRfvJE4jUCwx9I6kqx2YIsCVMm.rbxm) (12.7 KB)
 
 ## -------------------------------------------------------------- 
+> # V -> 1.1.75
+
+
+# Added Documentation, New Functions, Settings and ability to reverse a ClockInstance's Timer!
+
+### Added Documentation :green_book:
+
+Added important `Documentation` to Github to variables inside a ClockInstance that were previously not mentioned by me.
+
+> # StartTime
+Time in seconds that is the Duration (Set by `SetDuration()`) of a ClockInstance's Timer or the "StartTime" of a ClockInstance's Timer if not reversed, if ClockInstance is reversed it's Timer will keep running until it reaches this variable.
+
+> # TimeElapsed
+Time that has passed since the start of a ClockInstance's Timer.
+
+> # RunningTime
+Time within a ClockInstance's Timer, not to be mistaken with `TimeElapsed`.
+
+> # ElapsedStint
+Time that has passed since the start of a ClockInstance's Timer, is used to check if it's higher than the ClockInstance's `Stint` value
+To fire the `OnStint` Connection, if greater than or equal to the `Stint` value it will fire the `OnStint` connection and be set back to `0` to try and fire the Connection again.
+
+These variables are very important when it comes to a ClockInstance's Timer.
+
+### New Functions :gear:
+
+> # ReverseClock()
+Reverses Clock by making it's Timer go from the default, StartTime (Duration set by `SetDuration()` -> 0 to:
+
+0 -> StartTime. If Clock is already reversed when executing this function it will revert back to the default: StartTime -> 0.
+
+> # IsReversed()
+Returns boolean that if true means the ClockInstance's Timer is reversed, if false means it's not reversed.
+
+Returns: (boolean)
+
+> # GetRunningTime()
+Gets ands returns the ClockInstance's Running Time variable `ClockInstance.RunningTime` which is the current Time within a ClockInstance's Timer.
+
+Returns: (number)
+
+### New ClockParams Settings :screwdriver:
+
+[details="New ClockParams Settings"]
+> # ShowUITextAsRunningTime
+Shows UIText as the `RunningTime` variable inside a ClockInstance.
+Note that the Text shown in the `UIText` will have used math.round() first, to round the `RunningTime` variable.
+
+
+### Ability reverse A ClockInstance's Timer! :clock330:
+
+[details="Ability reverse A ClockInstance's Timer!"]
+You can now reverse a ClockInstance's Timer, now what do i mean by this?
+
+Normally and by `default` a ClockInstance's Timer runs like this:
+
+`StartTime` -> 0 seconds. 
+
+But with this new feature you can make it's Timer run like this:
+
+0 seconds -> ``StartTime`
+
+Basically reversing it.
+Feature being shown via video (Streamable website):
+
+[Reversal Feature Showcase](https://streamable.com/rsucqz)
+
+### New Connection Parameters
+
+`OnElapse` and `OnStint` connections have a new `Parameter`, that is replacing previous `deltaTime` Parameter.
+
+`RunningTime`: `RunningTime` Variable of the ClockInstance.
+
+# Get Version → 1.1.75 here:
+
+[Clock Library Asset ](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+Or the `RBX Script File`:
+
+[Clock Library.rbxm|attachment](upload://c0JIrbQqT0NjX7ZVXt9bi4PsTlB.rbxm) (13.3 KB)
+## -------------------------------------------------------------- 
