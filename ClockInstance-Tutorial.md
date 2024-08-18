@@ -24,7 +24,7 @@ ClockInstance:SetDuration(5) --> A Duration always needs to be set before Starti
 ClockInstance:Start() --> Starts ClockInstance's Timer.
 
 
--- This connection fires every time the ClockInstance's Timer updates.
+-- This connection fires every time the ClockInstance's Timer updates, at a max of 2 times per frame.
 ClockInstance.OnElapse:Connect(function(TimeLeft, deltaTime) --> Connects to the OnElapse Connection.
 	print(ClockInstance:GetTimeLeft())  --> Prints Time Left on the Timer.
 end)
