@@ -13,14 +13,14 @@ Returns: (ClockInstance)
 
 > # WorldInfoOnDate(Seconds: number?, DateTimeInstance: DateTime?) 
 
-Returns a WorldInfo Table based on a TimeStamp with the given Seconds or DateTime Instance, that uses the DateTime Library / Instance from _ROBLOX_.
+Returns a WorldInfo Table based on a Unix TimeStamp with the given Seconds or DateTime Instance, that uses the DateTime Library / Instance from _ROBLOX_.
 
 Returns: (WorldInfo)
 
 > # WorldInfoNow()
 Parameters: none
 
-Returns a WorldInfo Table with a TimeStamp based on when this Function was executed in real-time, that uses the DateTime Library / Instance from _ROBLOX_.
+Returns a WorldInfo Table with a Unix TimeStamp based on when this Function was executed in real-time, that uses the DateTime Library / Instance from _ROBLOX_.
 
 Returns: (WorldInfo)
 
