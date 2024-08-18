@@ -344,4 +344,12 @@ Now it's much better.
 
 1. Fixed bug where `OnElapse` Connection was not firing properly
 
+# Get Version → 1.1.6 here:
+
+[Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+Or the `RBX Script File`: 
+
+[Clock Library.rbxm|attachment](upload://wnRfvJE4jUCwx9I6kqx2YIsCVMm.rbxm) (12.7 KB)
+
 ## -------------------------------------------------------------- 
