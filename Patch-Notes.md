@@ -404,7 +404,6 @@ Note that the Text shown in the `UIText` will have used math.round() first, to r
 
 ### Ability reverse A ClockInstance's Timer! :clock330:
 
-[details="Ability reverse A ClockInstance's Timer!"]
 You can now reverse a ClockInstance's Timer, now what do i mean by this?
 
 Normally and by `default` a ClockInstance's Timer runs like this:
