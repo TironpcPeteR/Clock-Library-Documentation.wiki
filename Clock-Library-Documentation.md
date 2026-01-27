@@ -214,9 +214,13 @@ Default Value: `false`
 
 Default Value: `false`
 
-`ShowUITextAsRunningTime: boolean?`: Shows UIText as `RunningTime` variable inside a ClockInstance.
+`ShowUITextAsPercentage: boolean?`: Shows UIText as Percentange using `GetTimeLeftAsPercentage()`, 
 
 Default Value: `false`
+
+`UITextDecimalcount: number?`: Shows Decimals depending on Value given if `FormatTime` is not provided.
+
+Default Value: `nil`
 
 `Mode: DefaultMode? | FunctionableMode? | GarbageMode?`: ClockInstance Mode, 
 
