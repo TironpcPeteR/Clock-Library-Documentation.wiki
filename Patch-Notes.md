@@ -432,4 +432,105 @@ Feature being shown via video (Streamable website):
 Or the `RBX Script File`:
 
 [Clock Library.rbxm|attachment](upload://c0JIrbQqT0NjX7ZVXt9bi4PsTlB.rbxm) (13.3 KB)
-## -------------------------------------------------------------- 
+## --------------------------------------------------------------
+> # V -> 1.1.8
+
+# Bug Fixes, new UI Text Parameter and Once() Connection!
+
+- Added :Once() Connection to every Connection!
+
+- Fixed Bug where every :Wait() Connection wouldn't fire.
+
+- Added `UITextDecimalCount`, which will display the number of Decimals given, if `FormatTime` is not provided! (Allows you to determine how many decimals you want, different from `ShowUITextAsRunningTime` which shows all Decimals. (Inputting 0, will leave a "." at the end!)
+
+# Get Version -> 1.1.8 here:
+
+[Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+## --------------------------------------------------------------
+> # V -> 1.2
+
+# The Big Cleanup Update
+
+Every bug i knew about is fixed, the whole library is typed now, and the Queue got a lot lighter. All the Function names stayed the same, so your old code keeps working.
+
+## Bug Fixes
+
+- `WorldInfoNow()` and `WorldInfoOnDate()` used to error every time. They work now.
+
+- `:Disconnect()` could remove the wrong Function. It removes exactly the one you connected now.
+
+- Errors inside connected Functions were silently swallowed. They warn now.
+
+- `Start()` accepted a nil Duration and broke later.
+
+- `OnStart` fired on `Restart()`. It doesn't anymore, use `OnRestart`.
+
+- Resetting a reversed ClockInstance put it at the wrong end of the Timer.
+
+- The Queue started a thread as soon as you required the module, and the Heartbeat never disconnected. It starts when needed and stops itself now.
+
+- A Mode's `DelayTime` froze every ClockInstance while it waited. Nothing blocks now.
+
+- UI Text didn't update in one configuration (`FormatTime` + `ShowUITextAsRunningTime` together).
+
+- `UITextDecimalCount` doesn't leave a "." behind when set to 0.
+
+- `IncrementTime()` and `DecreaseTime()` are clamped to the Timer.
+
+- ID collisions get a unique Queue Key instead of one random retry.
+
+- `DestroyClock()` releases threads waiting on Connections.
+
+- Removed dead stuff: `PreviousSnapshot`, `RunCoroutine`, old `Interval` types...
+
+## New Stuff
+
+### Wait with a Timeout
+
+`OnFinish:Wait(5)` returns `true` if the Connection fired within 5 seconds, `false` if not.
+
+### DisconnectAll()
+
+`Clock.OnElapse:DisconnectAll()` clears every connected Function at once.
+
+### GetState() and SetState()
+
+Save a clock as a plain table and restore it later, or somewhere else:
+
+```lua
+local Saved = Clock:GetState()
+Clock:SetState(Saved)
+```
+
+### AudioPlayer support
+
+`Sound` or `AudioPlayer` both work as `Sound` and `SnapshotSound`.
+
+### UIText can be anything with .Text
+
+TextLabel, TextButton, anything with a `Text` property.
+
+## Types
+
+There's a new `Types` module inside the library. Every shared type lives there now, so nothing drifts between modules. Checked with the Luau analyzer: no type errors.
+
+## Behavior Changes
+
+- Connections are per ClockInstance now. Two clocks with the same ID don't share callbacks anymore.
+
+- `Restart()` fires `OnRestart` only.
+
+- `Start()` on a finished clock starts from the beginning.
+
+- `Pause()` only does something on a running clock.
+
+- Your `ClockParams` table is copied, not changed.
+
+- `SetSnapshot()` returns the instance you should keep using, so re-assign your variable.
+
+# Get Version -> 1.2 here:
+
+[Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
+
+Found a bug or have a suggestion? Reply in the DevForum thread!

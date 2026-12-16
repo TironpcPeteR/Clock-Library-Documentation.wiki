@@ -1,118 +1,230 @@
 # ----------------------------------------
-## Getting the Module.
-### Require the Clock Library Module by inserting it anywhere you want but preferrably in  `ReplicatedStorage` or  `ServerScriptService`
 
-Get the Clock Library Module here: https://create.roblox.com/store/asset/18958240045/Clock-Library
+## Getting the Module.
+
+### Require ClockLibrary by inserting it anywhere you want, but preferably in `ReplicatedStorage` or `ServerScriptService`
+
+Get ClockLibrary here: [Clock Library Asset](https://create.roblox.com/store/asset/18958240045/Clock-Library)
 
 ## ------------------------------------------------------------------
 
 > # Starting Out.
-```
-local ClockLibrary = require(...)
 
--- In this part you will know how to start, make and some other things about a ClockInstance.
+> In this part you'll make your first ClockInstance and get a countdown label working.
 
-local ClockParams = {
-	-- Set Any Setting you want here, but we won't go over ClockParams in this part.
-	-- You can find all the Settings in the Clock Library Documentation.
-}
+```lua
+local ClockLibrary = require(game.ReplicatedStorage.ClockLibrary)
 
-local ClockInstance = ClockLibrary.CreateClock("MyClock", ClockParams) --> Creates ClockInstance.
+local Label = script.Parent.CountdownLabel
 
-ClockInstance:SetDuration(5) --> A Duration always needs to be set before Starting a ClockInstance.
+local Clock = ClockLibrary.CreateClock("MyClock", {
+	UIText = Label, -- pass a label and the library updates it for you
+})
 
-ClockInstance:Start() --> Starts ClockInstance's Timer.
+Clock:SetDuration(5) -- a duration always needs to be set before starting
+Clock:Start()
 
-
--- This connection fires every time the ClockInstance's Timer updates, at a max of 2 times per frame.
-ClockInstance.OnElapse:Connect(function(TimeLeft, deltaTime) --> Connects to the OnElapse Connection.
-	print(ClockInstance:GetTimeLeft())  --> Prints Time Left on the Timer.
-end)
-
-ClockInstance.OnFinish:Wait() --> Waits until the ClockInstance's Timer finishes!
+Clock.OnFinish:Wait() -- waits until the timer finishes
 print("Finished!")
+```
 
+That's it - the label counts down on its own because `UIText` was set.
+
+If you don't want the library to touch the label, skip `UIText` and use `OnElapse`:
+
+```lua
+Clock.OnElapse:Connect(function(TimeLeft, RunningTime)
+	Label.Text = math.floor(TimeLeft * 10) / 10 -- one decimal
+end)
 ```
 
 > # More into it.
+
+> Here's how to control the timer and its events.
+
+```lua
+local Clock = ClockLibrary.CreateClock("Door_Timer", {})
+Clock:SetDuration(8)
+
+Clock.OnPause:Connect(function()
+	print("paused!")
+end)
+
+Clock.OnResume:Connect(function()
+	print("resumed!")
+end)
+
+Clock.OnFinish:Connect(function()
+	print("finished!!!")
+end)
+
+-- start a countdown, pause it after 2 seconds, resume 1 second later
+Clock:Start()
+Clock:PauseOn(2, 1)
 ```
--- Here we will go over how to manipulate the ClockInstance's Timer, and it's connections.
 
-ClockInstance.OnPause:Connect(function()
-	print("paused!") --> Will print paused when we resume our ClockInstance's Timer.
+Every connection also has these operations:
+
+```lua
+-- run once:
+Clock.OnFinish:Once(function()
+	print("only once")
 end)
 
-ClockInstance:Pause() --> Pauses ClockInstance's Timer.
+-- remove everything connected to a connection:
+Clock.OnElapse:DisconnectAll()
 
-task.wait(1)
+-- wait with a timeout (returns true if it fired, false if the timeout ran out):
+local Fired = Clock.OnFinish:Wait(5)
+print(Fired)
+```
 
-ClockInstance.OnResume:Connect(function()
-	print("resumed!") --> Will print resumed when we resume our ClockInstance's Timer.
-end)
+A real one - an ability cooldown:
 
-ClockInstance:Resume() --> Resumes ClockInstance's Timer.
+```lua
+local Cooldown = ClockLibrary.CreateClock("Dash_Cooldown", {})
+Cooldown:SetDuration(3)
 
-ClockInstance.OnFinish:Connect(function() 
-	print("finished!!!") --> Will print finished!!! when the ClockInstance's Timer finishes.
-end)
+local function TryDash()
+	if Cooldown:IsRunning() then
+		return
+	end
 
---> Keep in mind that these Connections also a Wait() Function which waits for a Signal yielding your code:
-
-ClockInstance.OnSleep:Wait() --> Waits until ClockInstance Sleeps, before doing the for loop!
-
-for i = 1, 10 do
-	print(i)
+	Cooldown:Start()
+	-- do the dash
 end
-
 ```
 
 > # More advanced stuff.
+
+> Speed, reverse, snapshots, state and modes.
+
+## Speed Modifier
+
+`SetSpeed` multiplies how fast the timer runs. Default is 1.
+
+```lua
+Clock:SetDuration(15)
+Clock:SetSpeed(5) -- finishes in 3 seconds instead of 15
 ```
--- We will go over Snapshotting, Speed Modifier and the ClockParams!
 
---  > Clock Params.
-local ClockParams = {
-	FormatTime = false, --> Formats Time into: (Hours minutes and seconds) when using the GetTimeLeft() Function.
-	Mode = {ClockMode = "Default"} :: ClockInstanceModule.DefaultMode, --> ClockInstance Mode, has 3 modes.
-	DestroyOnFinish = false, --> Destroys ClockInstance when its Timer finishes.
-	Sound = nil, --> Sound that plays when 1 second passes in the ClockInstance's Timer
-	UIText = nil, --> UI Textlabel that shows current Time
-	ShowUITextAsPercentage = false, --> Shows UI Text as a percentage.
-	Stint = 0, --> How long it takes for the OnStint Connection to fire, can be set via the SetStint() Function aswell.
-	SnapshotSound = nil, --> Sound that plays when you take a Snapshot.
-	RestartOnFinish = false, --> Immediatelly Restart Timer when it finishes.
-}
+A speed of 0 freezes the timer, and a negative speed runs it backwards. Nice for slow motion:
 
+```lua
+Clock:SetSpeed(0.5) -- half speed
+Clock:SetSpeed(-1) -- backwards
+```
 
---  > Speed Modifier
+## Reversing
 
--- Default Speed Value of a Clock Instance is 1, meaning it has no changes on it's Timer.
+`ReverseClock()` makes the timer count up from 0 instead of down from the duration.
 
-ClockInstance:SetDuration(15) --> Would take 15 seconds if Speed was at 1.
+```lua
+Clock:SetDuration(3)
+Clock:ReverseClock()
+Clock:Start()
 
-ClockInstance:SetSpeed(5) --> Will now take 3 seconds because Speed is now 5.
+Clock.OnElapse:Connect(function()
+	print("charged: " .. Clock:GetRunningTime())
+end)
+```
 
+You can't reverse a running clock - pause it first.
 
---  > Snapshotting
+## Snapshotting
 
-ClockInstance:SetDuration(5)
-ClockInstance:Start()
+A snapshot saves the timer where it is, and `SetSnapshot()` puts it back:
 
-task.wait(1)
+```lua
+local Clock = ClockLibrary.CreateClock("Rewind", {})
+Clock:SetDuration(10)
+Clock:Start()
 
-ClockInstance:TakeSnapshot() --> Would take Snapshot of ClockInstance when it's Timer is at 4 seconds.
+task.wait(4)
+
+Clock:TakeSnapshot() -- saved at 6 seconds left
 
 task.wait(3)
 
--- Timer is at 1 second.
-ClockInstance = ClockInstance:SetSnapshot() --> Sets ClockInstance to it's Snapshotted Version.
-
--- After Snapshotting, if we print the Time Left it will be 4 seconds, because the Snapshot was at 4 seconds.
-print(ClockInstance:GetTimeLeft())
-
-
-
---> Learn more about ClockInstances in the Github Documentation: https://github.com/TironpcPeteR/Clock-Library-Documentation/wiki/Clock-Library-Documentation## 
-
+Clock = Clock:SetSnapshot() -- back to 6 seconds left
+print(Clock:GetTimeLeft())
 ```
 
+Note that `SetSnapshot()` returns the clock - keep the returned value.
+
+You can also do it over and over with `PerpetuallySnapshot()`, and stop it with `StopPerpetualSnapshot()`.
+
+## Saving state
+
+`GetState()` gives you a plain table you can store anywhere (a DataStore, for example), and `SetState()` puts it back:
+
+```lua
+local Saved = Clock:GetState()
+
+-- later
+Clock:SetState(Saved)
+Clock:Start()
+```
+
+## Modes
+
+`ClockParams.Mode` runs something when the timer ends.
+
+```lua
+-- run a function:
+ClockLibrary.CreateClock("After_Boss", {
+	Mode = {
+		ClockMode = "Functionable",
+		Function = function()
+			print("boss timer done")
+		end,
+		DelayTime = 2,
+	},
+})
+
+-- destroy an instance:
+local Effect = Effects.Fire:Clone()
+Effect.Parent = workspace
+
+local Cleanup = ClockLibrary.CreateClock("Fire_Cleanup", {
+	Mode = {
+		ClockMode = "Garbage",
+		GarbageInstance = Effect,
+	},
+})
+Cleanup:SetDuration(5)
+Cleanup:Start()
+```
+
+## Stint
+
+`Stint` makes `OnStint` fire on a fixed interval while the timer runs - good for damage over time:
+
+```lua
+local Poison = ClockLibrary.CreateClock("Poison", {Stint = 1})
+
+Poison.OnStint:Connect(function()
+	Humanoid:TakeDamage(5)
+end)
+
+Poison:SetDuration(10)
+Poison:Start()
+```
+
+## More ClockParams
+
+You can change settings while the clock runs - they're read every frame:
+
+```lua
+Clock.ClockParams.ShowUITextAsPercentage = true -- label shows 0% -> 100%
+Clock.ClockParams.UITextDecimalCount = 2 -- 2 decimals on the label
+Clock.ClockParams.FormatTime = true -- "1m 6s" style time
+```
+
+## Percentage helpers
+
+`GetTimeLeftAsPercentage()` gives 0 at the start and 100 at the end, or a `"42%"` string if you pass true. Handy for progress bars:
+
+```lua
+ProgressBar.Size = UDim2.new(Clock:GetTimeLeftAsPercentage() / 100, 0, 1, 0)
+```

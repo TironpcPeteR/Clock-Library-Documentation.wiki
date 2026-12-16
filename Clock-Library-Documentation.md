@@ -2,348 +2,513 @@
 
 THIS PAGE COVERS EVERY CLOCK LIBRARY FUNCTION, VARIABLE AND EVERYTHING IN BETWEEN.
 
+Documented version: **1.2**
+
 ## --------------------------------------
+
 # Clock Library Functions
 
 > # CreateClock(ID: any, ClockParams: ClockParams?)
-Creates a new `ClockInstance` Object / Class.
-Given ID Parameter is the unique identifier of the created `ClockInstance`, and the `ClockParams` Parameter is optional.
+
+Creates a new `ClockInstance` object / class. The ID is a unique identifier for that ClockInstance, and `ClockParams` is optional.
 
 Returns: (ClockInstance)
 
-> # WorldInfoOnDate(Seconds: number?, DateTimeInstance: DateTime?) 
+A ClockInstance does nothing until you set a duration and start it:
 
-Returns a WorldInfo Table based on a Unix TimeStamp with the given Seconds or DateTime Instance, that uses the DateTime Library / Instance from _ROBLOX_.
+```lua
+local ClockLibrary = require(game.ReplicatedStorage.ClockLibrary)
+
+local Clock = ClockLibrary.CreateClock("Spawn_Countdown", {
+	UIText = PlayerGui.MainGui.CountdownLabel, -- the label updates by itself
+	FormatTime = true,
+})
+
+Clock:SetDuration(15)
+Clock:Start()
+```
+
+If you create two clocks with the same ID, the second one gets a unique Queue Key (like `ID_1`) and a warning - they still work, but give them different IDs if you want to find them later.
+
+> # WorldInfoOnDate(WorldTimezone: "Universal" | "Local"?, Seconds: number?, DateTimeInstance: DateTime?)
+
+Returns a `WorldInfo` table for a date. You can pass a Unix timestamp in `Seconds` or a `DateTime` instance. `WorldTimezone` decides if the fields are in universal or local time. With no arguments at all you get a random date across the whole supported range.
 
 Returns: (WorldInfo)
 
 > # WorldInfoNow()
-Parameters: none
 
-Returns a WorldInfo Table with a Unix TimeStamp based on when this Function was executed in real-time, that uses the DateTime Library / Instance from _ROBLOX_.
+Same thing, for right now, in local time.
 
 Returns: (WorldInfo)
 
+A small real use - a "daily reward" check that doesn't depend on the server clock string:
+
+```lua
+local Now = ClockLibrary.WorldInfoNow()
+
+if Now.Hour >= 0 and Now.Hour < 12 then
+	print("morning reward")
+else
+	print("evening reward")
+end
+```
 
 # Clock Library Variables
 
 > # WorldInfo
+
 Type: {}
 
-Stores: 
+Stores:
+
 ```
- {
- Year: number,
- Month: number,
- Day: number,
- Hour: number,
- Minute: number,
- Second: number,
- Millisecond: number,
-	
- FormatDateTime: (Format: string, Locale: string) -> (string) -->> Formats DateTime and returns a string, 
+{
+	Year: number,
+	Month: number,
+	Day: number,
+	Hour: number,
+	Minute: number,
+	Second: number,
+	Millisecond: number,
+
+	FormatToLocalTime: (Format: string, Locale: string) -> (string),
+	FormatToUniversalTime: (Format: string, Locale: string) -> (string),
 }
 ```
 
-This Variable is a Stamp that stores Real-World Info, it's Info is based on the amount of Seconds given to it.
-EXAMPLE CODE:
+The format functions use ICU tokens, the same ones Roblox's DateTime uses:
 
-```
-local ClockLibrary = require(...)
+```lua
+local Now = ClockLibrary.WorldInfoNow()
 
-local WorldInfoNow = ClockLibrary.WorldInfoNow()
-
-print(WorldInfoNow) -->> Would print the EXACT Time and Date that this Function was executed at in real-time.
+print(Now.FormatToLocalTime("YYYY-MM-DD HH:mm", "en-us")) --> 2026-12-16 14:44
+print(Now.FormatToUniversalTime("dddd", "en-us")) --> the weekday name
 ```
 
-# > -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- <
-
+# \> ------------------------------------------------------------------------------------------------------------------------ \<
 
 # CLOCK INSTANCE DOCUMENTATION
 
 THIS PAGE COVERS EVERY CLOCK INSTANCE FUNCTION, VARIABLE AND EVERYTHING IN BETWEEN.
 
 ## --------------------------------------
+
 # Clock Instance Functions
 
-> # SetSpeed(Speed: number) 
-Sets Speed of a ClockInstance.
+> # SetDuration(Time: number?)
 
-> # SetDuration(Duration: number)
-Sets Duration of a ClockInstance's Timer.
+Sets how long the timer runs. Defaults to 5 if you pass nil.
 
-> # SetStint(Stint: number)
-Set Stint value will define how fast the `OnStint` connection will fire.
-
-> # IncrementTime(Time: number)
-Increases Time on a ClockInstance's Timer.
-
-> # DecreaseTime(Time: number)
-Decreases Time on a ClockInstance's Timer.
-
-> # ResetClockTime()
-Resets a ClockInstance's Timer and does NOT stop it.
-
-> # ReverseClock()
-Reverses Clock by making it's Timer go from the default, StartTime (Duration set by `SetDuration()` -> 0 to:
-
-0 -> StartTime, if Clock is already reversed when executing this function it will revert back to the default: StartTime -> 0.
+```lua
+Clock:SetDuration(30) -- a 30 second timer
+```
 
 > # Start()
-Starts a ClockInstance's Timer.
+
+Starts the timer. If the clock already finished (or is sleeping), it starts from the beginning. If it's paused, it continues. Starting a clock that's already running does nothing.
+
+```lua
+Clock:SetDuration(10)
+Clock:Start()
+```
+
+> # Pause(ResumeAfter: number?)
+
+Pauses a running clock. If you pass `ResumeAfter`, it resumes on its own after that many seconds.
+
+```lua
+-- a pause menu:
+PauseButton.Activated:Connect(function()
+	Clock:Pause()
+end)
+
+ResumeButton.Activated:Connect(function()
+	Clock:Resume()
+end)
+```
+
+> # Resume(PauseAfter: number?)
+
+Resumes a paused clock. If you pass `PauseAfter`, it pauses again after that many seconds.
 
 > # PauseOn(Seconds: number, ResumeAfter: number?)
-Pauses after given amount of Seconds, can also resume after X amount of Seconds after pausing if given `ResumeAfter` Parameter.
+
+Schedules a pause. Handy for cutscenes: "pause the timer in 2 seconds, resume 1 second later".
 
 > # ResumeOn(Seconds: number, PauseAfter: number?)
-Resumes after given amount of Seconds, can also pause after X amount of Seconds after pausing if given `PauseAfter` Parameter.
 
-> # Reset()
-Resets a ClockInstance's Timer and stops it.
-
-> # Pause()
-Pauses a ClockInstance's Timer.
-
-> # Resume()
-Resumes a ClockInstance's Timer, if it is paused.
+Schedules a resume. Same idea in the other direction.
 
 > # Restart(NewDuration: number?)
-Restarts a ClockInstance's Timer, can also set a new Duration value if given `NewDuration` Parameter.
 
-> # TakeSnapshot()
-Takes Snapshot of current ClockInstance.
+Resets the timer to full and starts it again. Optionally sets a new duration first. Only the `OnRestart` connection fires for this.
 
-> # SetSnapshot()
-Sets current ClockInstance to a previously snapshotted ClockInstance, also returns newly set ClockInstance so you can re-set your ClockInstance variable inside your code.
+```lua
+RoundClock:Restart() -- back to full, running
+RoundClock:Restart(60) -- back to full with a new 60 second duration
+```
 
-> # PerpetuallySnapshot(SnapshotDelayTime: number?, PlaySnapshotSound: boolean?)
-Takes Snapshots perpetually until you stop it using `StopPerpetualSnapshot()` 
-you can change how slow Snapshots are taken with the `SnapshotDelayTime` Parameter, by default the DelayTime is 0 meaning it Snapshots are taken very fast, and multiple times per second.
+> # Reset()
 
-You can also make it so the `Snapshot Sound` does not play using the `PlaySnapshotSound` Parameter, both these Parameters are optional but if you wish to use their default value just input nil, or nothing at all.
+Stops the timer and puts it back at the start. Fires `OnSleep`.
 
-> # StopPerpetualSnapshot()
-Stops Perpetual Snapshotting.
+> # ResetClockTime()
+
+Puts the timer back at the start but keeps it running.
+
+> # ReverseClock()
+
+Makes the timer count up from 0 to StartTime instead of down. You can't reverse a running clock - pause it first. Running it again switches back.
+
+This is nice for "charge" bars or "elapsed" displays:
+
+```lua
+ChargeClock:SetDuration(3)
+ChargeClock:ReverseClock()
+ChargeClock:Start()
+
+ChargeClock.OnElapse:Connect(function(TimeLeft, RunningTime)
+	Bar.Size = UDim2.new(ChargeClock:GetRunningTime() / 3, 0, 1, 0)
+end)
+```
+
+> # SetSpeed(Speed: number)
+
+Multiplies elapsed time. 1 is normal, 2 is double speed, 0.5 is half. 0 freezes it, and a negative number runs it backwards.
+
+```lua
+-- slow motion on low health:
+if Humanoid.Health < 20 then
+	Clock:SetSpeed(0.5)
+end
+```
+
+> # SetStint(Stint: number?)
+
+How often `OnStint` fires, in seconds. 0 disables it.
+
+```lua
+local DamageClock = ClockLibrary.CreateClock("Poison", {Stint = 1})
+
+DamageClock.OnStint:Connect(function()
+	Humanoid:TakeDamage(5)
+end)
+
+DamageClock:SetDuration(10)
+DamageClock:Start()
+```
+
+> # IncrementTime(Time: number)
+
+Adds time to the timer (makes it longer).
+
+> # DecreaseTime(Time: number)
+
+Removes time from the timer (makes it shorter).
+
+Both are clamped, so the timer can't go negative or over its duration.
+
+```lua
+-- collect a coin, get 5 bonus seconds:
+CoinTouched:Connect(function()
+	RoundClock:IncrementTime(5)
+end)
+```
 
 > # IsRunning()
-Returns a boolean that if true, means that a ClockInstance's Timer is running, if false means its not running.
 
-Returns: (boolean)
+Returns true when the timer is running.
+
+```lua
+if AbilityCooldown:IsRunning() then
+	return
+end
+AbilityCooldown:Start()
+```
 
 > # IsReversed()
-Returns boolean that if true means the ClockInstance's Timer is reversed, if false means it's not reversed.
 
-Returns: (boolean)
+Returns true if the timer is counting up.
 
 > # GetTimeLeft()
-Gets and returns Time Left (in seconds) for a ClockInstance's Timer to finish.
-If `FormatTime` variable inside the ClockInstance's `ClockParams` is true then,
-it will return a formatted string in Hours, Minutes and Seconds.
 
-Returns: (number | string)
+Time left in seconds. If `FormatTime` is true in ClockParams, you get a string like `1m 6s` instead.
 
 > # GetRunningTime()
-Gets ands returns the ClockInstance's Running Time variable `ClockInstance.RunningTime` which is the current Time within a ClockInstance's Timer.
 
-Returns: (number)
+The `RunningTime` variable - the time currently shown inside the timer.
 
 > # GetTimeLeftAsPercentage(String: boolean?)
-Returns Time Left as a percentage, with 0 meaning the ClockInstance hasn't even started its Timer and 100 meaning that
-the ClockInstance has finished it's Timer.
 
-Can return a string like this: `Num%`, percentage number and then _%_, if String Parameter is given and is true.
+Progress from 0 to 100. 0 right after starting, 100 when finished. Pass true to get `"42%"` instead of `42`.
 
-Returns: (number | string)
+```lua
+ProgressBar.Size = UDim2.new(Clock:GetTimeLeftAsPercentage() / 100, 0, 1, 0)
+```
 
 > # GetClockStatus()
-Returns the ClockInstance's ClockStatus.
 
-Returns: (ClockStatus: string)
+Returns `"Sleeping"`, `"Running"`, `"Paused"` or `"Finished"`.
 
 > # GetClockInfo()
-Returns ClockInfo about the ClockInstance, ClockInfo stores:
 
-`TimeLeft, CurrentTime, ClockStatus`.
+Returns one table with `TimeLeft`, `CurrentTime` and `ClockStatus` - handy for a HUD update.
 
-Returns: (ClockInfo: {})
+> # GetState()
+
+Returns the timer as a plain table:
+
+```lua
+{
+	ID = ...,
+	StartTime = ...,
+	TimeElapsed = ...,
+	Reverse = ...,
+	Speed = ...,
+	ClockStatus = ...,
+}
+```
+
+You can save it to a DataStore, send it over the network or just keep it around:
+
+```lua
+local SavedState = RoundClock:GetState()
+-- later, maybe after the player rejoins:
+RoundClock:SetState(SavedState)
+```
+
+> # SetState(State)
+
+Puts a saved state back. It doesn't start the timer - call `Start()` after if you want it running.
+
+> # TakeSnapshot(PlaySnapshotSound: boolean?)
+
+Saves the current timer state into `ClockInstance.Snapshot`. Pass `false` to skip the SnapshotSound.
+
+> # SetSnapshot()
+
+Makes the snapshot the clock again and returns it. Re-assign your variable:
+
+```lua
+Clock:SetDuration(10)
+Clock:Start()
+task.wait(4)
+Clock:TakeSnapshot() -- saved at 6 seconds left
+task.wait(3)
+Clock = Clock:SetSnapshot() -- back to 6 seconds left
+print(Clock:GetTimeLeft())
+```
+
+> # PerpetuallySnapshot(SnapshotDelayTime: number?, PlaySnapshotSound: boolean?)
+
+Keeps a fresh snapshot at all times until `StopPerpetualSnapshot()`. The delay has a 0.05 second minimum so it doesn't clone every frame.
+
+> # StopPerpetualSnapshot()
+
+Stops it.
 
 > # DestroyClock()
-Destroys ClockInstance.
 
-## --------------------------------------
+Removes the ClockInstance from the queue and frees it. Anything waiting on its connections is released.
+
+```lua
+Clock.OnFinish:Once(function()
+	Clock:DestroyClock()
+end)
+```
+
 # Clock Instance Variables
 
-These Variables can be accessed via a Function or doing: `ClockInstance.Variable`, Variable would be the name of the Variable you wanna access.
+These are fields you can read (or change) directly: `ClockInstance.Variable`.
 
 > # ClockParams
-## Type: {}
 
-ClockParams is a Settings table used to customize, manipulate and make a ClockInstance more versatile.
-Any Parameter inside a ClockParams can be nil, if they are nil they will be set to their Default value.
-Parameters:
+Type: {}
 
-`FormatTime: boolean?`: Formats Time if true, using `GetTimeLeft()`, 
+The settings table you gave `CreateClock`, with every missing value filled in with its default. You can change values while it runs - UI text settings, for example, apply on the next frame:
 
-Default Value: `false`
+```lua
+Clock.ClockParams.ShowUITextAsPercentage = true
+```
 
-`DestroyOnFinish: boolean?`: Destroys ClockInstance when it's Timer finishes 
+Settings:
 
-Default Value: `false`
+`FormatTime: boolean?` - formats `GetTimeLeft()` as hours/minutes/seconds. Default `false`.
 
-`Stint: number?`: How fast the `OnStint` Connection fires, if 0 it never fires, 
+`DestroyOnFinish: boolean?` - destroys the clock 1 second after the timer ends. Default `false`.
 
-Default Value: `0`
+`Stint: number?` - seconds between `OnStint` fires. 0 disables it. Default `0`.
 
-`Sound: Sound?`: Sound that plays every 1 second that passes on a ClockInstance's Timer, 
+`Sound: Sound | AudioPlayer?` - plays every second of timer time. Default `nil`.
 
-Default Value: `nil`
+`SnapshotSound: Sound | AudioPlayer?` - plays on `TakeSnapshot()`. Default `nil`.
 
-`SnapshotSound: Sound?`: Sound that plays when the `TakeSnapshot()` is executed, 
+`UIText: {Text: string}?` - anything with a `Text` property (TextLabel, TextButton...). It's updated for you. Default `nil`.
 
-Default Value: `nil`
+`RestartOnFinish: boolean?` - restarts instead of finishing. Default `false`.
 
-`UIText: TextLabel?`: UIText that will show TimeLeft on the ClockInstance's Timer using the `GetTimeLeft()`, 
+`ShowUITextAsPercentage: boolean?` - UIText shows the percentage. Default `false`.
 
-Default Value: `nil`
+`ShowUITextAsRunningTime: boolean?` - UIText shows the (rounded) RunningTime. Default `false`.
 
-`RestartOnFinish: boolean?`: Restarts ClockInstance's Timer when it finishes if true, 
+`UITextDecimalCount: number?` - how many decimals the UIText number has. Default `nil` (no formatting).
 
-Default Value: `false`
-
-`ShowUITextAsPercentage: boolean?`: Shows UIText as Percentange using `GetTimeLeftAsPercentage()`, 
-
-Default Value: `false`
-
-`ShowUITextAsPercentage: boolean?`: Shows UIText as Percentange using `GetTimeLeftAsPercentage()`, 
-
-Default Value: `false`
-
-`UITextDecimalcount: number?`: Shows Decimals depending on Value given if `FormatTime` is not provided.
-
-Default Value: `nil`
-
-`Mode: DefaultMode? | FunctionableMode? | GarbageMode?`: ClockInstance Mode, 
-
-Default Value: `DefaultMode`
-
+`Mode: DefaultMode | FunctionableMode | GarbageMode?` - what happens when the timer ends. Default `{ClockMode = "Default"}`.
 
 > # ClockStatus
-## Type: string
 
-ClockStatus is used to determine what a ClockInstance is doing behind the scenes, ClockStatus can be:
+Type: string
 
-`"Paused"`: Means ClockInstance has paused it's Timer.
-
-`"Running"`: Means ClockInstance is running it's Timer.
-
-`"Finished"`: Means ClockInstance has finished it's Timer.
-
-`"Sleeping"`: Means ClockInstance is sleeping, meaning it is currently doing nothing.
-
+`"Paused"`, `"Running"`, `"Finished"` or `"Sleeping"`. A finished clock sleeps 2 seconds after finishing, unless it restarts or destroys itself.
 
 > # Speed
-## Type: number
 
-Speed is a modifier that makes a ClockInstance's Timer go faster or slower depending on it's value, if this value is negative it will
-add Time when a ClockInstance's Timer elapses.
+Type: number
+
+The time multiplier. Default 1.
 
 > # ID
-## Type: any
 
-ID is the unique identifier for each ClockInstance.
+Type: any
+
+The ID you gave `CreateClock`.
 
 > # Snapshot
 
-Snapshot is the Snapshotted ClockInstance taken by `TakeSnapshot()`, a Snapshot is a copy of a ClockInstance in a specific `Time Point`.
+The last snapshot taken by `TakeSnapshot()`, if any.
 
 > # StartTime
-Time in seconds that is the Duration (Set by `SetDuration()`) of a ClockInstance's Timer or the "StartTime" of a ClockInstance's Timer if not reversed, if ClockInstance is reversed it's Timer will keep running until it reaches this variable.
+
+Type: number
+
+The duration of the timer.
 
 > # TimeElapsed
-Time that has passed since the start of a ClockInstance's Timer.
+
+Type: number
+
+How much time has passed since the start.
 
 > # RunningTime
-Time within a ClockInstance's Timer, not to be mistaken with `TimeElapsed`.
+
+Type: number
+
+The time shown inside the timer. Counts down normally, up when reversed. Don't confuse it with `TimeElapsed`.
 
 > # ElapsedStint
-Time that has passed since the start of a ClockInstance's Timer, is used to check if it's higher than the ClockInstance's `Stint` value
-To fire the `OnStint` Connection, if greater than or equal to the `Stint` value it will fire the `OnStint` connection and be set back to `0` to try and fire the Connection again.
 
+Type: number
 
-------------------------------
+Time since the last `OnStint` fire. When it reaches the Stint value, the connection fires and the remainder is kept.
+
 # ClockInstance Connections
 
-ClockInstance Connections are kind of like `RBXScriptConnections`, they are used listen for actions inside of a ClockInstance,
-Connections have 2 Functions:
+Every ClockInstance has 8 connections, and each one has 4 operations:
 
-`Wait()` --> Waits for a Signal (A signal means Connection has been fired)
+`Connect(Function)` - runs the function every time it fires, returns a handle with `Disconnect()`.
 
-`Connect()` --> Connects given Function (Parameter) to the Connection.
+`Once(Function)` - runs it the next time it fires, then disconnects.
+
+`Wait(Timeout: number?)` - yields until it fires (`true`) or the timeout ends (`false`).
+
+`DisconnectAll()` - removes every function connected to it.
+
+```lua
+local Handle = Clock.OnFinish:Connect(function()
+	print("finished")
+end)
+
+Handle:Disconnect()
+```
 
 Connections:
 
-> # OnElapse
-Fires every time a ClockInstance's Timer updates, at a max of 2 times per frame.
-Gives 2 Parameters to Connected Functions: TimeLeft: number, RunningTime: number.
-
-> # OnFinish
-Fires when a ClockInstance's Timer finishes.
-
-> # OnStint
-Fires when the `Stint` value of a ClockInstance is passed inside a ClockInstance's Timer, EX:
-
-If a ClockInstance's Timer Duration is 5 seconds and Stint is 1 second, OnStint will fire 5 times within that ClockInstance's Timer, because OnStint will fire every second.
-Gives 2 Parameters to Connected Functions: TimeLeft: number, RunningTime: number.
-
-> # OnResume
-Fires when a ClockInstance's Timer resumes.
+> # OnStart
+Fires when `Start()` begins the timer.
 
 > # OnPause
-Fires when a ClockInstance's Timer pauses.
+Fires on `Pause()`.
+
+> # OnResume
+Fires on `Resume()`.
 
 > # OnRestart
-Fires when a ClockInstance's Timer restarts, using `Restart()`.
+Fires on `Restart()`.
+
+> # OnStint
+Fires every Stint seconds. Gives `(TimeLeft, RunningTime)` to connected functions.
+
+> # OnElapse
+Fires while the timer updates - roughly 15 times per second. Gives `(TimeLeft, RunningTime)`.
+
+> # OnFinish
+Fires when the timer reaches its end.
 
 > # OnSleep
-Fires when a ClockInstance sleeps.
+Fires when the clock sleeps: 2 seconds after finishing, or on `Reset()`.
 
-> # OnStart
-Fires when a ClockInstance starts it's Timer, using `Start()`.
+A round timer with all the pieces together:
 
-------------------------------
+```lua
+local RoundClock = ClockLibrary.CreateClock("Round", {UIText = RoundLabel, FormatTime = true})
+
+RoundClock.OnStart:Connect(function()
+	print("round started")
+end)
+
+RoundClock.OnFinish:Connect(function()
+	print("round over")
+end)
+
+RoundClock.OnSleep:Connect(function()
+	print("round clock asleep")
+end)
+
+RoundClock:SetDuration(120)
+RoundClock:Start()
+```
+
 # ClockInstance Modes
 
-ClockInstance Modes are settings inside a `ClockParams`, designed to give you more versatility within your ClockInstances.
-Modes are Tables ({}), with custom Parameters.
+Modes are set in `ClockParams.Mode` and run when the timer finishes.
 
 > # Default
-Default mode, has no effect within a ClockInstance.
+Nothing happens.
 
-````
-Parameters: {
-  ClockMode = "Default",
-}
+```lua
+{ClockMode = "Default"}
 ```
 
 > # Functionable
-Executes a given Function when the ClockInstance's Timer finishes.
+Calls a function when the timer finishes (after `DelayTime`, if given).
 
-````
-Parameters: {
-  ClockMode = "Functionable",
-  Function: (any?) -> (any?),
-  DelayTime: number?,
-}
+```lua
+local Clock = ClockLibrary.CreateClock("Cleanup", {
+	Mode = {
+		ClockMode = "Functionable",
+		Function = function()
+			print("timer done")
+		end,
+		DelayTime = 1,
+	},
+})
 ```
 
 > # Garbage
-Destroys a given Instance when the ClockInstance's Timer finishes.
+Destroys an instance when the timer finishes. Good for temporary effects:
 
-````
-Parameters: {
-  ClockMode = "Garbage",
-  GarbageInstance: Instance,
-  DelayTime: number?,
-}
+```lua
+local Smoke = Effects.Smoke:Clone()
+Smoke.Parent = workspace
+
+local CleanupClock = ClockLibrary.CreateClock("Smoke_Cleanup", {
+	Mode = {
+		ClockMode = "Garbage",
+		GarbageInstance = Smoke,
+	},
+})
+
+CleanupClock:SetDuration(3)
+CleanupClock:Start()
 ```
-
